@@ -1865,9 +1865,9 @@ enum TraceRetainedInkProbe {
                 "toolbar actions did not expose rounded hover feedback"
             )
         }
-        board.setColorSwatchHoverForPreview(index: 1, hovered: true)
+        board.setColorSwatchHoverForPreview(index: 0, hovered: true)
         guard let hoveredSwatch =
-                  board.colorSwatchPresentationForPreview(index: 1),
+                  board.colorSwatchPresentationForPreview(index: 0),
               !hoveredSwatch.isSelected,
               hoveredSwatch.borderWidth >= 2.5,
               hoveredSwatch.borderAlpha >= 0.95
