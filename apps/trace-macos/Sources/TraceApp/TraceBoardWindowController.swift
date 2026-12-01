@@ -3400,11 +3400,11 @@ private final class FloatingAnnotationToolbar:
         configureFloatingToolbarAppearance(self)
 
         let colors: [(String, TraceRGBAColor)] = [
+            ("Neutral", .neutral),
             ("Red", .red),
             ("Blue", .blue),
             ("Yellow", .yellow),
             ("Green", .green),
-            ("Neutral", .neutral),
         ]
         swatches = colors.map { name, color in
             let button = ColorSwatchButton(name: name, color: color)
