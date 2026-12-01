@@ -19,14 +19,14 @@ another.
 | --- | --- | --- |
 | App chrome | AppKit | Semantic system colors; follows macOS appearance |
 | Floating toolbar | AppKit | Graphite pill; `controlAccentColor` for selected tools, grid control and focus |
-| Toolbar swatches | AppKit | Canonical `TraceRGBAColor` red/blue/yellow/green, never themed |
+| Toolbar swatches | AppKit | Canonical `TraceRGBAColor` neutral/red/blue/yellow/green, never themed |
 | Page background | `TraceAppModel` | User-picked per document, remembered for new blank pages (default white) |
 | Grid | Metal | Black or white at 20% per fragment ([ADR 0003](0003-metal-only-isotropic-grid.md)) |
 | Inks and highlighters | WebCanvas `inkPalette.ts` | Derived from the page background |
 
 ### Color identity crosses the bridge as a name
 
-Native code sends tldraw a color *name* (`red`, `yellow`, `green`, `blue`),
+Native code sends tldraw a color *name* (`black` for Neutral, `red`, `yellow`, `green`, `blue`),
 never RGB. The rendered color is whatever tldraw's
 `DefaultColorThemePalette.lightMode[name].solid` holds. Theming therefore
 changes the palette in one place; stored documents keep names, so reopening
@@ -53,12 +53,16 @@ math. For each ink, starting from tldraw 4.5's light-mode solid as its anchor:
 
 A missing background is treated as white.
 
+Neutral sketch ink uses a soft graphite anchor (`#333333`) in tldraw's
+`black` slot. It shares the page tint and contrast adjustment but skips harmony
+rotation, keeping only the page's subtle tint rather than an accent hue.
+
 ### Highlighter
 
 A highlighter is its ink mixed 25% toward the page in Oklab, drawn at 0.6
 opacity so screenshot content stays readable underneath. Highlighter strokes
 use tldraw color slots Trace never exposes (`light-red`, `orange`,
-`light-green`, `light-blue`), so each ink can have a distinct highlighter
+`light-green`, `light-blue`, and `grey` for Neutral), so each ink can have a distinct highlighter
 color; `inkNameForColor` maps them back for the toolbar. Image shapes are
 created at opacity 1 so the highlighter's next-shape opacity never fades
 screenshots.

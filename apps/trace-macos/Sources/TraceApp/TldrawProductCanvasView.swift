@@ -1354,6 +1354,7 @@ final class TldrawProductCanvasView:
     }
 
     private func colorName(_ color: TraceRGBAColor) -> String {
+        if color == .neutral { return "black" }
         if color == .blue { return "blue" }
         if color == .yellow { return "yellow" }
         if color == .green { return "green" }

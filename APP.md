@@ -92,7 +92,9 @@ transcripts, or credentials.
 **Where:** Finder → Open With → Trace; board drop; Edit → Paste image.
 
 ### Ink colors
-**What it does:** Provides four legible annotation colors.
+**What it does:** Provides a neutral graphite sketch ink and four accent colors.
+Inks adapt to the page background, including a subtle theme tint for neutral
+sketches and lighter ink on dark pages.
 **Where:** Floating toolbar color control.
 
 ### Menu bar agent

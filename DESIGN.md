@@ -44,8 +44,9 @@ light cluster, or permanent frame chrome.
   macOS appearance.
 - The product board uses the captured screenshot as its entire color field. A
   compact graphite floating toolbar is the only persistent product chrome.
-- Product annotation colors are red, blue, yellow, and green, derived from
-  the page background for legibility
+- Product annotation colors are neutral graphite, red, blue, yellow, and green,
+  derived from the page background for legibility. Neutral ink picks up a
+  subtle page tint without becoming an accent and lightens on dark pages
   ([ADR 0008](memory/adr/0008-background-derived-color-theming.md)).
 
 ## Typography

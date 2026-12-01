@@ -3404,6 +3404,7 @@ private final class FloatingAnnotationToolbar:
             ("Blue", .blue),
             ("Yellow", .yellow),
             ("Green", .green),
+            ("Neutral", .neutral),
         ]
         swatches = colors.map { name, color in
             let button = ColorSwatchButton(name: name, color: color)

@@ -1,11 +1,12 @@
 import { color, lint } from '@basiclines/rampa-sdk'
 import type { TLDefaultColorStyle } from 'tldraw'
 
-export const INK_NAMES = ['red', 'yellow', 'green', 'blue'] as const
+export const INK_NAMES = ['black', 'red', 'yellow', 'green', 'blue'] as const
 export type InkName = (typeof INK_NAMES)[number]
 
-// tldraw 4.5 light-mode solids: the hues users picked the swatches for.
+// Soft graphite for neutral sketches; tldraw 4.5 solids for accent hues.
 export const INK_ANCHORS: Record<InkName, string> = {
+  black: '#333333',
   red: '#e03131',
   yellow: '#f1ac4b',
   green: '#099268',
@@ -15,6 +16,7 @@ export const INK_ANCHORS: Record<InkName, string> = {
 // Highlighter strokes borrow palette slots Trace never exposes, so each
 // ink can render a separate opaque highlighter color.
 const HIGHLIGHTER_COLOR_NAMES: Record<InkName, TLDefaultColorStyle> = {
+  black: 'grey',
   red: 'light-red',
   yellow: 'orange',
   green: 'light-green',
@@ -62,7 +64,7 @@ export function deriveInkPalette(background: string | null): InkPalette {
   for (const name of INK_NAMES) {
     const blended = color(INK_ANCHORS[name]).mix(page, BACKGROUND_TINT, 'oklab')
     const tinted =
-      pageHue === null
+      name === 'black' || pageHue === null
         ? blended
         : blended.set({ hue: harmonizedHue(blended.oklch.h, pageHue) })
     const lightness = tinted.oklch.l

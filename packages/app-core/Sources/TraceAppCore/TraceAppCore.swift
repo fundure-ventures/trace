@@ -730,6 +730,11 @@ public struct TraceRGBAColor: Codable, Equatable, Sendable {
         self.alpha = alpha
     }
 
+    public static let neutral = TraceRGBAColor(
+        red: 0.20,
+        green: 0.20,
+        blue: 0.20
+    )
     public static let red = TraceRGBAColor(
         red: 0.96,
         green: 0.19,

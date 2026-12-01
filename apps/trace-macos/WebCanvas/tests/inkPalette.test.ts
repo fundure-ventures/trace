@@ -25,6 +25,25 @@ const hueDistance = (a: string, b: string) => {
   return Math.min(delta, 360 - delta)
 }
 
+test('neutral sketch ink stays softly tinted and legible across page themes', () => {
+  for (const background of ['#ffffff', '#111111', '#fef3c7', '#1e3a8a', '#2f8f4e']) {
+    const ink = deriveInkPalette(background).ink.black
+    assert.ok(ink, 'neutral sketch ink must be available')
+    assert.notEqual(ink, '#000000')
+    assert.notEqual(ink, '#ffffff')
+    assert.ok(color(ink).oklch.c < 0.05, `neutral ink became an accent on ${background}`)
+    assert.ok(contrast(ink, background) >= Math.min(30, 0.6 * bestContrast(background)) - 0.5)
+  }
+  const lightInk = deriveInkPalette('#ffffff').ink.black
+  const darkInk = deriveInkPalette('#111111').ink.black
+  assert.ok(color(lightInk).oklch.l < 0.5, 'light pages should use graphite ink')
+  assert.ok(color(darkInk).oklch.l > color(lightInk).oklch.l, 'dark pages need lighter ink')
+  const warmInk = color(deriveInkPalette('#fef3c7').ink.black)
+  const coolInk = color(deriveInkPalette('#dbeafe').ink.black)
+  assert.ok(warmInk.oklch.c > 0.005 && coolInk.oklch.c > 0.005, 'neutral ink should pick up a subtle page tint')
+  assert.ok(hueDistance(warmInk.hex, coolInk.hex) > 30, 'page themes should tint neutral ink differently')
+})
+
 for (const background of ['#ffffff', '#111111', '#2f8f4e', '#1e3a8a', '#fde68a']) {
   test(`inks stay legible on ${background}`, () => {
     const palette = deriveInkPalette(background)
@@ -43,6 +62,7 @@ test('inks blend toward the background while keeping their hue', () => {
   const palette = deriveInkPalette(background)
   for (const name of INK_NAMES) {
     assert.notEqual(palette.ink[name], INK_ANCHORS[name])
+    if (name === 'black') continue
     assert.ok(
       hueDistance(palette.ink[name], INK_ANCHORS[name]) < 25,
       `${name} hue drifted to ${palette.ink[name]}`,
@@ -70,6 +90,7 @@ for (const background of ['#2f8f4e', '#1e3a8a', '#fde68a', '#fbcfe8']) {
     const palette = deriveInkPalette(background)
     const pageHue = color(background).oklch.h
     for (const name of INK_NAMES) {
+      if (name === 'black') continue
       const tintedHue = color(INK_ANCHORS[name]).mix(background, 0.15, 'oklab').oklch.h
       const harmonyDeltas = HARMONY_OFFSETS.map((offset) =>
         signedHueDelta(tintedHue, pageHue + offset),
@@ -91,6 +112,7 @@ test('neutral backgrounds have no hue to harmonize with', () => {
   for (const background of ['#ffffff', '#111111', '#808080']) {
     const palette = deriveInkPalette(background)
     for (const name of INK_NAMES) {
+      if (name === 'black') continue
       const tinted = color(INK_ANCHORS[name]).mix(background, 0.15, 'oklab').hex
       assert.ok(hueDistance(palette.ink[name], tinted) < 1.5, `${name} on ${background}`)
     }
@@ -126,7 +148,7 @@ test('highlighter strokes use dedicated tldraw color names that map back to inks
     assert.equal(colorNameForStroke(name, true), highlighterName)
     assert.equal(colorNameForStroke(name, false), name)
   }
-  assert.equal(colorNameForStroke('black', true), 'black')
+  assert.equal(colorNameForStroke('violet', true), 'violet')
 })
 
 test('highlighter strokes are partly transparent so content shows through', () => {

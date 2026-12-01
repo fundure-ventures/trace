@@ -33,7 +33,7 @@ Each file is the source of truth for
 | [Board window](memory/features/board-window.md) | `#board` | Borderless window with one floating toolbar |
 | [Drawing tools](memory/features/drawing-tools.md) | `#board` | Select, Pen, Highlighter, Rectangle, Text |
 | [Tool sizes](memory/features/tool-sizes.md) | `#board` | Per-tool stroke width and font size |
-| [Ink colors](memory/features/ink-colors.md) | `#board` | Four inks derived from the page background |
+| [Ink colors](memory/features/ink-colors.md) | `#board` | Neutral sketch ink and four accents derived from the page background |
 | [Page background](memory/features/page-background.md) | `#board` | Per-document page color |
 | [Canvas grid](memory/features/canvas-grid.md) | `#board` | Adaptive reference grid, never exported |
 | [Dictation](memory/features/dictation.md) | `#voice` | Narrate while annotating, preserve audio for retries, and diagnose failures |
