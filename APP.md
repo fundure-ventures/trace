@@ -29,8 +29,12 @@ Open **Setup** from the menu-bar menu. See [Setup](#setup) and
 ## Feature glossary
 
 ### App settings
-**What it does:** Configures pen, Copy, Dictation, and launch behavior.
+**What it does:** Configures pen, Copy, Dictation, launch, and update behavior.
 **Where:** Trace menu bar menu.
+
+### Auto-update
+**What it does:** Downloads new releases and reopens Trace on the new version while it is idle.
+**Where:** Menu bar → Settings → Install updates automatically, Check for updates….
 
 ### Blank trace
 **What it does:** Opens an empty page for drawing or collecting images.

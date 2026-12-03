@@ -20,6 +20,7 @@ the agent running.
 - Hosts [Neo pen](neo-pen.md) status and settings, [App settings](app-settings.md),
   [Projection](projection.md), [Setup](setup.md)
 - Can start at login ([App settings](app-settings.md))
+- Updates itself while idle ([Auto-update](auto-update.md))
 
 ## Rules
 ```text

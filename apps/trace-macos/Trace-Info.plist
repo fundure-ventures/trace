@@ -32,6 +32,14 @@
     <true/>
     <key>NSMicrophoneUsageDescription</key>
     <string>Trace records your voice while you annotate so it can add a transcript to the copied image.</string>
+    <key>SUFeedURL</key>
+    <string>https://github.com/fundure-ventures/trace/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>OU7sqUmUTBPGZxH1bcQqpuPoNi3FfGpq8xB6T1d15xM=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SUAutomaticallyUpdate</key>
+    <true/>
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>

@@ -104,6 +104,9 @@ Required local credentials:
 
 - A `Developer ID Application` certificate installed in a keychain.
 - A `trace-notary` notarytool keychain profile.
+- The Sparkle update-signing key in the login Keychain. Its public half is
+  `SUPublicEDKey` in `apps/trace-macos/Trace-Info.plist`; check it with
+  `.build/artifacts/sparkle/Sparkle/bin/generate_keys -p`.
 
 Store API credentials locally once:
 
@@ -121,6 +124,7 @@ Then the standard manual sequence is:
 ```sh
 ./tools/build-release 0.2.0 2
 ./tools/sign-release 0.2.0 2
+./tools/generate-appcast 0.2.0 2
 ```
 
 Set `TRACE_CODE_SIGN_IDENTITY` only
@@ -128,6 +132,22 @@ when more than one matching identity is installed, or
 `TRACE_NOTARY_KEYCHAIN_PROFILE` when using a differently named profile.
 
 Signing writes `.build/release/Trace-0.2.0-2.zip` and its SHA-256 file.
+`generate-appcast` signs that ZIP with the Sparkle key and writes
+`.build/release/appcast.xml`, the update feed installed apps read.
+
+### Sparkle signing key
+
+Installed copies of Trace only accept updates signed by the Sparkle private
+key, so losing it means users must reinstall manually. Back it up somewhere
+safe, such as a password manager, and never commit it:
+
+```sh
+.build/artifacts/sparkle/Sparkle/bin/generate_keys -x /secure/path/sparkle-key
+.build/artifacts/sparkle/Sparkle/bin/generate_keys -f /secure/path/sparkle-key
+```
+
+`-x` exports the key and `-f` imports it on a new Mac. Delete the exported
+file afterwards.
 
 ## Publishing a GitHub Release
 
@@ -142,9 +162,10 @@ The skill:
 2. Drafts release notes for explicit approval.
 3. Builds `.build/Trace.app` from current `main`.
 4. Developer ID-signs, notarizes, staples, and Gatekeeper-verifies it.
-5. Verifies the embedded version/build and archive checksum.
+5. Verifies the embedded version/build, archive checksum, and Sparkle appcast.
 6. Creates `vVERSION` on the exact release commit and uploads only the
-   notarized ZIP and SHA-256 file to GitHub Releases.
+   notarized ZIP, SHA-256 file, and `appcast.xml` to GitHub Releases.
+   Publishing rolls the update out to installed copies.
 
 ## Code testing quality
 

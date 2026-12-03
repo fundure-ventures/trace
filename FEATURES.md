@@ -24,7 +24,8 @@ Each file is the source of truth for
 | [Setup](memory/features/setup.md) | `#app` | One panel for permissions, pen, Dictation key, and shortcuts |
 | [Command-line tool](memory/features/command-line-tool.md) | `#app` | Install and use Trace from Terminal |
 | [Global shortcuts](memory/features/global-shortcuts.md) | `#app` | System-wide New Blank Trace and Capture Frontmost App |
-| [App settings](memory/features/app-settings.md) | `#app` | Pen, copy, Dictation, and login behavior |
+| [App settings](memory/features/app-settings.md) | `#app` | Pen, copy, Dictation, login, and update behavior |
+| [Auto-update](memory/features/auto-update.md) | `#app` | Download, install, and reopen new releases while idle |
 | [Projection](memory/features/projection.md) | `#app` | Mirror or Project a trace on an external display |
 | [Screenshot capture](memory/features/screenshot-capture.md) | `#capture` | Capture the frontmost window 1:1 into a board |
 | [Blank trace](memory/features/blank-trace.md) | `#capture` | Start from an empty page |

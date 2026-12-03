@@ -181,6 +181,8 @@ enum TraceAppSettingsMenuPresentation {
     static let autoAnnotateDictation = "Start dictation automatically"
     static let annotationScale = "Annotation scale"
     static let launchInMenuBarAtLogin = "Launch in menu bar at login"
+    static let installUpdatesAutomatically = "Install updates automatically"
+    static let checkForUpdates = "Check for updates…"
     static let copyEditMenuItemClosing = "Copy trace and close"
     static let copyEditMenuItemKeepingOpen = "Copy trace"
 
@@ -394,6 +396,7 @@ final class TraceAppDelegate:
     private var startupErrorWorkItem: DispatchWorkItem?
     private var forwardedOpenFiles = false
     private var persistDebugLogItems: [NSMenuItem] = []
+    private var updater: TraceUpdater?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
 #if DEBUG
@@ -419,6 +422,9 @@ final class TraceAppDelegate:
                 return
             }
             startOpenFileForwardingListener()
+            updater = TraceUpdater { [weak self] in
+                self?.isIdleForUpdate ?? false
+            }
         }
         TraceLogger.shared.record(.notice, category: .lifecycle, "Trace started")
 #if DEBUG
@@ -1818,6 +1824,21 @@ final class TraceAppDelegate:
             action: #selector(toggleLaunchInMenuBarAtLogin(_:))
         )
         appSettingsMenu.addItem(launchInMenuBarAtLogin)
+        appSettingsMenu.addItem(.separator())
+        appSettingsMenu.addItem(
+            penToggleItem(
+                title:
+                    TraceAppSettingsMenuPresentation
+                        .installUpdatesAutomatically,
+                action: #selector(toggleInstallUpdatesAutomatically(_:))
+            )
+        )
+        appSettingsMenu.addItem(
+            penToggleItem(
+                title: TraceAppSettingsMenuPresentation.checkForUpdates,
+                action: #selector(checkForUpdates(_:))
+            )
+        )
         appSettings.submenu = appSettingsMenu
         menu.addItem(appSettings)
         captureOnCapOffItem = captureOnCapOff
@@ -1990,6 +2011,34 @@ final class TraceAppDelegate:
             description: statusText(snapshot)
         )
         statusItem?.button?.image?.isTemplate = true
+        updater?.installIfIdle()
+    }
+
+    private var isIdleForUpdate: Bool {
+        switch model.snapshot.phase {
+        case .waitingForPen, .armed:
+            return !copyProgress.isActive
+        case .capturing, .annotating:
+            return false
+        }
+    }
+
+    @objc private func toggleInstallUpdatesAutomatically(_ sender: NSMenuItem) {
+        guard let updater else {
+            return
+        }
+        updater.installsAutomatically.toggle()
+        TraceLogger.shared.record(
+            .notice,
+            category: .lifecycle,
+            updater.installsAutomatically
+                ? "Automatic updates enabled"
+                : "Automatic updates disabled"
+        )
+    }
+
+    @objc private func checkForUpdates(_ sender: NSMenuItem) {
+        updater?.checkForUpdates()
     }
 
     private func diagnosticsMenuItem() -> NSMenuItem {
@@ -2643,6 +2692,14 @@ final class TraceAppDelegate:
             }
             return model.snapshot.currentDocument != nil
                 && TracePasteboardImage.canRead(from: .general)
+        case #selector(toggleInstallUpdatesAutomatically(_:)):
+            // Sparkle's own update alert can change this setting too.
+            menuItem.state = updater?.installsAutomatically == true
+                ? .on
+                : .off
+            return updater != nil
+        case #selector(checkForUpdates(_:)):
+            return updater?.canCheckForUpdates ?? false
         default:
             return true
         }
@@ -2942,6 +2999,7 @@ final class TraceAppDelegate:
             return
         }
         board.setCopyFinalizationActive(false)
+        updater?.installIfIdle()
     }
 
 #if DEBUG

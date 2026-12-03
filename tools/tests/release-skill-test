@@ -26,6 +26,8 @@ grep -Fq 'highest build number found across those releases' "$SKILL"
 grep -Fq 'stop and report the discrepancy' "$SKILL"
 grep -Fq './tools/build-release "$VERSION" "$BUILD_NUMBER"' "$SKILL"
 grep -Fq './tools/sign-release "$VERSION" "$BUILD_NUMBER"' "$SKILL"
+grep -Fq './tools/generate-appcast "$VERSION" "$BUILD_NUMBER"' "$SKILL"
+grep -Fq 'SUPublicEDKey' "$SKILL"
 grep -Fq 'CFBundleShortVersionString' "$SKILL"
 grep -Fq 'CFBundleVersion' "$SKILL"
 grep -Fq 'xcrun stapler validate' "$SKILL"
@@ -36,12 +38,14 @@ grep -Fq 'ask_user' "$SKILL"
 grep -Fq 'gh release create' "$SKILL"
 grep -Fq '"$ZIP"' "$SKILL"
 grep -Fq '"$CHECKSUM"' "$SKILL"
+grep -Fq '"$APPCAST"' "$SKILL"
 grep -Fq 'Do not create or push the tag separately' "$SKILL"
 
 grep -Fq 'Trace release skill' "$DEVELOPMENT"
 grep -Fq '.github/skills/trace-release/SKILL.md' "$DEVELOPMENT"
 grep -Fq './tools/build-release 0.2.0 2' "$DEVELOPMENT"
 grep -Fq './tools/sign-release 0.2.0 2' "$DEVELOPMENT"
+grep -Fq './tools/generate-appcast 0.2.0 2' "$DEVELOPMENT"
 if grep -Fq 'Build signed release' "$DEVELOPMENT"; then
     echo "expected CI signed-release workflow documentation to be removed" >&2
     exit 1

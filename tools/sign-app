@@ -22,6 +22,21 @@ if [[ ! "$BUNDLE_IDENTIFIER" =~ ^[A-Za-z0-9.-]+$ ]]; then
     exit 65
 fi
 
+# Sparkle's nested helpers are signed inside-out, without app entitlements.
+sign_sparkle() {
+    local framework="$APP/Contents/Frameworks/Sparkle.framework"
+    if [[ ! -d "$framework" ]]; then
+        return
+    fi
+    local code
+    for code in \
+        "$framework/Versions/B/Autoupdate" \
+        "$framework/Versions/B/Updater.app" \
+        "$framework"; do
+        codesign "$@" "$code" >/dev/null
+    done
+}
+
 if [[ -n "${TRACE_CODE_SIGN_IDENTITY:-}" ]]; then
     SIGN_ARGS=(
         --force
@@ -29,6 +44,7 @@ if [[ -n "${TRACE_CODE_SIGN_IDENTITY:-}" ]]; then
         --options runtime
         --timestamp
     )
+    SPARKLE_SIGN_ARGS=("${SIGN_ARGS[@]}")
     if [[ -n "${TRACE_CODE_SIGN_ENTITLEMENTS:-}" ]]; then
         if [[ ! -f "$TRACE_CODE_SIGN_ENTITLEMENTS" ]]; then
             echo \
@@ -38,6 +54,7 @@ if [[ -n "${TRACE_CODE_SIGN_IDENTITY:-}" ]]; then
         fi
         SIGN_ARGS+=(--entitlements "$TRACE_CODE_SIGN_ENTITLEMENTS")
     fi
+    sign_sparkle "${SPARKLE_SIGN_ARGS[@]}"
     HELPER="$APP/Contents/Helpers/traceapp"
     if [[ -f "$HELPER" ]]; then
         codesign "${SIGN_ARGS[@]}" "$HELPER" >/dev/null
@@ -46,6 +63,7 @@ if [[ -n "${TRACE_CODE_SIGN_IDENTITY:-}" ]]; then
 else
     # The default ad-hoc requirement is cdhash-based, so TCC forgets rebuilt apps.
     REQUIREMENT="=designated => identifier \"$BUNDLE_IDENTIFIER\""
+    sign_sparkle --force --sign -
     HELPER="$APP/Contents/Helpers/traceapp"
     if [[ -f "$HELPER" ]]; then
         codesign \

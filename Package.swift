@@ -53,6 +53,10 @@ let package = Package(
             url: "https://github.com/sindresorhus/KeyboardShortcuts",
             exact: "3.1.0"
         ),
+        .package(
+            url: "https://github.com/sparkle-project/Sparkle",
+            exact: "2.10.1"
+        ),
     ],
     targets: [
         .target(
@@ -171,6 +175,7 @@ let package = Package(
                     name: "KeyboardShortcuts",
                     package: "KeyboardShortcuts"
                 ),
+                .product(name: "Sparkle", package: "Sparkle"),
                 "NeoTransport",
                 "NeoInput",
                 "TraceAppCore",
@@ -193,6 +198,8 @@ let package = Package(
                     "-Xlinker", "__TEXT",
                     "-Xlinker", "__info_plist",
                     "-Xlinker", "apps/trace-macos/Trace-Info.plist",
+                    "-Xlinker", "-rpath",
+                    "-Xlinker", "@executable_path/../Frameworks",
                 ]),
             ]
         ),

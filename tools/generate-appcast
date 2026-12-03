@@ -1,0 +1,61 @@
+#!/bin/bash
+set -eu
+
+if (($# != 2 && $# != 3)); then
+    echo "usage: tools/generate-appcast VERSION BUILD_NUMBER [OUTPUT_DIR]" >&2
+    exit 64
+fi
+
+VERSION=$1
+BUILD_NUMBER=$2
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+OUTPUT_DIR=${3:-"$ROOT/.build/release"}
+SIGN_UPDATE=${TRACE_SPARKLE_SIGN_UPDATE:-"$ROOT/.build/artifacts/sparkle/Sparkle/bin/sign_update"}
+RELEASES="https://github.com/fundure-ventures/trace/releases"
+
+if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "error: version must use MAJOR.MINOR.PATCH." >&2
+    exit 64
+fi
+if [[ ! "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+    echo "error: build number must be a positive integer." >&2
+    exit 64
+fi
+
+ZIP_NAME="Trace-$VERSION-$BUILD_NUMBER.zip"
+ZIP="$OUTPUT_DIR/$ZIP_NAME"
+if [[ ! -f "$ZIP" ]]; then
+    echo "error: missing release archive: $ZIP" >&2
+    exit 66
+fi
+if [[ ! -x "$SIGN_UPDATE" ]]; then
+    echo "error: missing Sparkle sign_update; run swift package resolve." >&2
+    exit 66
+fi
+
+# Signs with the Sparkle EdDSA private key stored in the login Keychain.
+SIGNATURE=$("$SIGN_UPDATE" "$ZIP")
+if [[ ! "$SIGNATURE" =~ ^sparkle:edSignature=\"[A-Za-z0-9+/=]+\"\ length=\"[0-9]+\"$ ]]; then
+    echo "error: unexpected sign_update output." >&2
+    exit 1
+fi
+PUBLISHED=$(LC_ALL=C date -u "+%a, %d %b %Y %H:%M:%S +0000")
+
+cat > "$OUTPUT_DIR/appcast.xml" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+    <channel>
+        <title>Trace</title>
+        <item>
+            <title>Trace $VERSION</title>
+            <pubDate>$PUBLISHED</pubDate>
+            <sparkle:version>$BUILD_NUMBER</sparkle:version>
+            <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:fullReleaseNotesLink>$RELEASES/tag/v$VERSION</sparkle:fullReleaseNotesLink>
+            <enclosure url="$RELEASES/download/v$VERSION/$ZIP_NAME" $SIGNATURE type="application/octet-stream"/>
+        </item>
+    </channel>
+</rss>
+EOF
+printf 'Created %s\n' "$OUTPUT_DIR/appcast.xml"

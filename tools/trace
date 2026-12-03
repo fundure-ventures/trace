@@ -185,6 +185,12 @@ rm -rf -- "$BUILD_APP"
 mkdir -p "$CONTENTS/MacOS" "$CONTENTS/Resources" "$CONTENTS/Helpers"
 cp "$BIN_DIRECTORY/trace" "$CONTENTS/MacOS/trace"
 cp "$BIN_DIRECTORY/traceapp" "$CONTENTS/Helpers/traceapp"
+mkdir -p "$CONTENTS/Frameworks"
+SPARKLE_FRAMEWORK="$CONTENTS/Frameworks/Sparkle.framework"
+cp -R "$BIN_DIRECTORY/Sparkle.framework" "$SPARKLE_FRAMEWORK"
+# Trace is not sandboxed, so Sparkle's XPC services are never used.
+rm -rf "$SPARKLE_FRAMEWORK/XPCServices" \
+    "$SPARKLE_FRAMEWORK/Versions/B/XPCServices"
 cp "$ROOT/apps/trace-macos/Trace-Info.plist" "$CONTENTS/Info.plist"
 plutil -replace CFBundleDisplayName -string "$PRODUCT_NAME" "$CONTENTS/Info.plist"
 plutil -replace CFBundleName -string "$PRODUCT_NAME" "$CONTENTS/Info.plist"

@@ -21,6 +21,7 @@ is shaped the way it is.
 | [0009](memory/adr/0009-cli-unix-socket-ipc.md) | Use a per-user Unix socket for the command-line interface |
 | [0010](memory/adr/0010-progressive-copy-dictation.md) | Copy available content before background Dictation (superseded by 0011) |
 | [0011](memory/adr/0011-wait-for-dictation-copy.md) | Wait visibly for complete Dictation before Copy |
+| [0012](memory/adr/0012-sparkle-auto-update.md) | Auto-update with Sparkle from GitHub Releases |
 
 ## Documentation principles
 

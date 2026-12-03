@@ -15,12 +15,15 @@ The menu bar **Settings** submenu groups behavior by moment:
 - **Dictation:** Start dictation automatically; Annotation scale
   (Small 75%, Medium 100%, Large 150%).
 - **Launch in menu bar at login.**
+- **Install updates automatically** (on by default) and **Check for
+  updates…**; see [Auto-update](auto-update.md).
 
 ## Touchpoints
 - [Menu bar agent](menu-bar-agent.md) → Settings
 - Changes [Copy trace](copy-trace.md) wording and close behavior
 - Configures [Dictation](dictation.md) and [Timed annotations](timed-annotations.md)
 - Drives [Neo pen](neo-pen.md) cap/disconnect reactions
+- Controls [Auto-update](auto-update.md)
 
 ## Rules
 ```text

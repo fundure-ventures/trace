@@ -1,6 +1,6 @@
 ---
 name: trace-release
-description: Publish a production Trace release to GitHub Releases from a clean, current main checkout. Builds and notarizes Trace locally, prepares reviewed release notes, verifies version metadata and artifacts, then creates the GitHub release with the signed ZIP and checksum.
+description: Publish a production Trace release to GitHub Releases from a clean, current main checkout. Builds and notarizes Trace locally, prepares reviewed release notes, verifies version metadata and artifacts, then creates the GitHub release with the signed ZIP, checksum, and Sparkle appcast.
 ---
 
 # Trace release
@@ -85,16 +85,21 @@ Verify the local prerequisites without scanning or dumping keychains:
 ```sh
 security find-identity -v -p codesigning
 xcrun notarytool history --keychain-profile trace-notary
+.build/artifacts/sparkle/Sparkle/bin/generate_keys -p
 ```
 
-Require exactly one valid `Developer ID Application` identity and a working
-`trace-notary` profile.
+Require exactly one valid `Developer ID Application` identity, a working
+`trace-notary` profile, and a Sparkle public key equal to `SUPublicEDKey` in
+`apps/trace-macos/Trace-Info.plist`. Run `swift package resolve` first if the
+Sparkle tools are missing. If the key is missing or different, stop: installed
+copies of Trace only accept updates signed by that key.
 
-Build and sign:
+Build, sign, and generate the update feed:
 
 ```sh
 ./tools/build-release "$VERSION" "$BUILD_NUMBER"
 ./tools/sign-release "$VERSION" "$BUILD_NUMBER"
+./tools/generate-appcast "$VERSION" "$BUILD_NUMBER"
 ```
 
 Do not pass certificate files, API keys, or passwords on the command line. Do
@@ -109,6 +114,7 @@ Set:
 APP=".build/Trace.app"
 ZIP=".build/release/Trace-$VERSION-$BUILD_NUMBER.zip"
 CHECKSUM="$ZIP.sha256"
+APPCAST=".build/release/appcast.xml"
 ```
 
 Require all of the following:
@@ -124,6 +130,11 @@ spctl --assess --type execute --verbose=4 "$APP"
 test -f "$ZIP"
 test -f "$CHECKSUM"
 (cd "$(dirname "$ZIP")" && shasum -a 256 -c "$(basename "$CHECKSUM")")
+xmllint --noout "$APPCAST"
+grep -Fq "/download/v$VERSION/$(basename "$ZIP")" "$APPCAST"
+grep -Fq "<sparkle:version>$BUILD_NUMBER</sparkle:version>" "$APPCAST"
+test "$(plutil -extract SUPublicEDKey raw -o - "$APP/Contents/Info.plist")" \
+  = "$(.build/artifacts/sparkle/Sparkle/bin/generate_keys -p)"
 ```
 
 Inspect the ZIP file list and reject it if it contains `.env`, `.p8`, `.p12`,
@@ -145,6 +156,7 @@ Then create the release:
 gh release create "v$VERSION" \
   "$ZIP" \
   "$CHECKSUM" \
+  "$APPCAST" \
   --target "$RELEASE_SHA" \
   --title "Trace $VERSION" \
   --notes-file "$NOTES_FILE"
@@ -152,12 +164,16 @@ gh release create "v$VERSION" \
 
 This atomically creates the tag at `RELEASE_SHA`. Do not create or push the tag separately; release creation must be the first persistent remote mutation.
 
+Installed copies of Trace read `releases/latest/download/appcast.xml`, so
+publishing the release is what rolls the update out. Drafts and prereleases
+are never offered as updates.
+
 After creation, verify with `gh release view "v$VERSION"` that:
 
 - The release is published, not draft or prerelease unless explicitly asked.
 - The target commit is `RELEASE_SHA`.
 - The title and approved release notes are present.
-- Both `"$ZIP"` and `"$CHECKSUM"` are attached.
+- `"$ZIP"`, `"$CHECKSUM"`, and `"$APPCAST"` are all attached.
 
 Report the release URL, version, build number, commit SHA, and uploaded asset
 names. Remove only temporary notes files created by this skill; keep ignored
