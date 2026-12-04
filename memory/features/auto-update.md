@@ -56,9 +56,13 @@ Updates
   without any prompt.
 - With a trace open while an update downloads, Trace keeps the trace open and
   installs only after the user closes it.
+- If a copy is still finishing after the trace closes, installation waits
+  until the copy completes. Saved traces remain available after relaunch.
 - With automatic installs off, a new release shows an update window and
   nothing installs until the user chooses to.
 - Turning automatic installs off, quitting, and relaunching keeps the setting
   off.
+- If a downloaded update has an invalid signature, Trace keeps the existing
+  version running and usable rather than installing it.
 - Settings shows the current app version at the bottom as a non-interactive
   label.

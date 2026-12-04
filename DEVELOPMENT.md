@@ -193,6 +193,21 @@ Only assertions that protect those user-observable outcomes are relevant.
 
 ## Test
 
+Run the macOS suite, including native executable tests, WebCanvas tests,
+release-tool tests, and the real updater integration test:
+
+```sh
+./tools/test
+```
+
+This requires a logged-in macOS GUI session, full Xcode, the macOS 26.5 SDK,
+Bun, and Python 3. No release credentials are required. The updater scenarios
+may briefly show their own test board and update window.
+There is no GitHub Actions workflow configured for this repository; a macOS
+runner with these prerequisites can invoke the same command.
+
+Run individual native suites:
+
 ```sh
 swift run neo-transport-tests
 swift run neo-input-tests
@@ -205,6 +220,40 @@ swift run trace-app-core-tests
 swift run trace-voice-tests
 swift run trace-logging-tests
 ```
+
+### Updater end-to-end test
+
+```sh
+./tools/tests/updater-e2e-test
+# Optional focused scenario:
+./tools/tests/updater-e2e-test --case open-trace
+```
+
+The test builds the real Trace executable with `TRACE_UPDATER_TEST` in Release
+mode and packages two versions of an isolated app. Sparkle fetches a real
+appcast and ZIP from a loopback-only server, validates the Ed25519 signature,
+replaces the installed test bundle, and relaunches it. Completion requires a
+new process reporting version B at the same path, version B on disk, the new
+payload, and valid bundle signatures. Events and command acknowledgments have
+bounded deadlines; elapsed time alone never counts as success.
+
+The scenarios cover idle installation, waiting for a real open trace and then
+copy finalization, automatic-install opt-out and its persistence, and rejection
+of a modified archive while the old app remains usable. Copy finalization is
+held and released through the app's normal progress methods; the test does not
+perform microphone recording, screen capture, or a full Dictation copy.
+
+Each scenario uses a fresh bundle identifier, drawing directory, preferences,
+and temporary Ed25519 key. No production Keychain entry is read or written,
+no public release is created, and no installed Trace copy is modified. Test
+hooks and the local-HTTP exception exist only in the test variant. Cleanup
+stops its processes/server and removes its bundles, keys, preferences, and
+Sparkle cache. Normal Debug and Release builds do not contain the test hooks.
+
+This suite uses ad-hoc code signing and a temporary update-signing key. It
+does not replace the final Developer ID/notarization/Gatekeeper check, nor
+does it verify GitHub hosting or the production signing key. Before shipping,
+also exercise two signed, notarized builds through a separate staging feed.
 
 ### Local diagnostic logs
 

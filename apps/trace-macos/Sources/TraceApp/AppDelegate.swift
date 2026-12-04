@@ -348,7 +348,17 @@ final class TraceAppDelegate:
         case tldraw
     }
 
+#if TRACE_UPDATER_TEST
+    private let model = TraceAppModel(
+        drawingStore: TraceDrawingStore(
+            directoryURL: TraceUpdaterProbe.root.appendingPathComponent("Drawings")
+        ),
+        openRouterAPIKeyStore: TraceUpdaterProbe.NoAPIKeyStore()
+    )
+    private let updaterTestCopyID = UUID()
+#else
     private let model = TraceAppModel()
+#endif
     private let board = TraceBoardWindowController()
     private let projection = TraceProjectionCoordinator()
     private let globalShortcuts = TraceGlobalShortcutManager()
@@ -401,7 +411,11 @@ final class TraceAppDelegate:
     private var updater: TraceUpdater?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-#if DEBUG
+#if TRACE_UPDATER_TEST
+        let isUIPreview = Bundle.main.object(
+            forInfoDictionaryKey: "TraceUpdaterTestDirectory"
+        ) != nil
+#elseif DEBUG
         let environment = ProcessInfo.processInfo.environment
         let runsProductProbe = ["1", "text", "framing"].contains(
             environment["TRACE_PRODUCT_TLDRAW_PROBE"] ?? ""
@@ -599,6 +613,55 @@ final class TraceAppDelegate:
         if !isUIPreview {
             startCLIServer()
         }
+#if TRACE_UPDATER_TEST
+        TraceUpdaterProbe.listen { [unowned self] command in
+            switch command {
+            case "open":
+                guard model.newBlankPage(
+                    size: NSSize(width: 640, height: 480),
+                    backingScale: 1,
+                    activatesProjectOutput: false,
+                    noRecording: true
+                ) else {
+                    throw TraceUpdaterProbe.Failure("Could not open a test trace")
+                }
+            case "close":
+                model.closeBoard()
+            case "copy-start":
+                guard beginCopyProgress(for: updaterTestCopyID) else {
+                    throw TraceUpdaterProbe.Failure("Could not begin test copy")
+                }
+            case "copy-end":
+                endCopyProgress(for: updaterTestCopyID)
+            case "check", "check-with-approval":
+                guard updater == nil else {
+                    throw TraceUpdaterProbe.Failure("Update check already started")
+                }
+                updater = TraceUpdater { [weak self] in
+                    self?.isIdleForUpdate ?? false
+                }
+                if command == "check-with-approval" {
+                    toggleInstallUpdatesAutomatically(NSMenuItem())
+                }
+                updater?.checkForUpdatesForTesting()
+            case "status":
+                break
+            case "quit":
+                NSApp.terminate(nil)
+            default:
+                throw TraceUpdaterProbe.Failure("Unknown updater test command")
+            }
+            return [
+                "idle": isIdleForUpdate,
+                "documentOpen": model.snapshot.currentDocument != nil,
+                "copyActive": copyProgress.isActive,
+                "automatic": updater?.installsAutomatically
+                    ?? UserDefaults.standard.object(forKey: "SUAutomaticallyUpdate")
+                    ?? true,
+                "versionLabel": TraceAppSettingsMenuPresentation.currentVersion,
+            ]
+        }
+#endif
 #if DEBUG
         if ProcessInfo.processInfo.environment["TRACE_CLI_PROBE"] == "1",
            let cliServer

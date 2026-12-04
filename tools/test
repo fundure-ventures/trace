@@ -1,0 +1,22 @@
+#!/bin/bash
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$ROOT"
+export DEVELOPER_DIR=$("$ROOT/tools/resolve-xcode-developer-dir")
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.bareRepository GIT_CONFIG_VALUE_0=all
+SWIFT=$(xcrun --find swift)
+SDK=$("$ROOT/tools/resolve-macos-sdk")
+
+for product in \
+    neo-transport-tests neo-input-tests trace-geometry-tests \
+    trace-calibration-tests trace-metrics-tests trace-stroke-processing-tests \
+    trace-lab-replay-tests trace-app-core-tests trace-voice-tests \
+    trace-logging-tests trace-cli-core-tests; do
+    "$SWIFT" run --sdk "$SDK" "$product"
+done
+
+(cd "$ROOT/apps/trace-macos/WebCanvas" && bun test)
+for test in "$ROOT"/tools/tests/*-test; do
+    "$test"
+done

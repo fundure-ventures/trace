@@ -1,6 +1,21 @@
 import AppKit
 import Darwin
 
+#if TRACE_UPDATER_TEST
+if CommandLine.arguments.count == 3,
+   CommandLine.arguments[1] == "--generate-updater-test-key" {
+    do {
+        try TraceUpdaterProbe.generateKey(
+            in: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+        )
+        exit(0)
+    } catch {
+        fputs("updater test key generation failed: \(error)\n", stderr)
+        exit(1)
+    }
+}
+#endif
+
 #if DEBUG
 let environment = ProcessInfo.processInfo.environment
 if environment["TRACE_CLI_INSTALL_PROBE"] == "1" {
@@ -137,5 +152,8 @@ MainActor.assumeIsolated {
     let delegate = TraceAppDelegate()
     application.delegate = delegate
     application.setActivationPolicy(.accessory)
-    application.run()
+    // NSApplication's delegate is weak, including in optimized builds.
+    withExtendedLifetime(delegate) {
+        application.run()
+    }
 }

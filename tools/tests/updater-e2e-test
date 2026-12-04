@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+cd "$ROOT"
+export DEVELOPER_DIR=$("$ROOT/tools/resolve-xcode-developer-dir")
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.bareRepository GIT_CONFIG_VALUE_0=all
+SWIFT=$(xcrun --find swift)
+SDK=$("$ROOT/tools/resolve-macos-sdk")
+BUILD_ARGS=(--sdk "$SDK" -c release -Xswiftc -DTRACE_UPDATER_TEST)
+
+"$SWIFT" build "${BUILD_ARGS[@]}" --product trace
+BIN_DIRECTORY=$("$SWIFT" build "${BUILD_ARGS[@]}" --show-bin-path)
+"$ROOT/tools/build-web-canvas" \
+    "$ROOT/apps/trace-macos/WebCanvas" "$ROOT/.build/web-canvas" "$ROOT"
+python3 "$ROOT/tools/tests/updater_e2e.py" "$BIN_DIRECTORY" "$@"
