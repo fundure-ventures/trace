@@ -12,13 +12,13 @@ Trace checks for a new release once a day. With **Install updates
 automatically** on (the default), it downloads the update in the background
 and, as soon as Trace is idle in the menu bar, replaces itself and reopens
 with no prompt. With it off, Trace shows an update window when a new release
-is found so people decide when to install. **Check for updates…** checks
-right away. Both live at the end of the menu bar [Settings](app-settings.md)
-submenu.
+is found so people decide when to install. The current app version appears
+as a non-interactive label at the bottom of the menu bar
+[Settings](app-settings.md) submenu.
 
 ## Touchpoints
 - [App settings](app-settings.md) → Install updates automatically,
-  Check for updates…
+  current version
 - [Menu bar agent](menu-bar-agent.md) keeps Trace running, so updates
   install without waiting for a quit
 - Never interrupts [Screenshot capture](screenshot-capture.md),
@@ -34,9 +34,8 @@ New release found
 └─ Install updates automatically off
    └─ Show the update window → install only when the user chooses
 Quit Trace with a downloaded update → install it on quit
-Check for updates…
-├─ Updater ready → check now and show the result
-└─ Check already running or debug build → disabled
+Settings
+└─ Bottom label → current app version, not an action
 Updates
 ├─ Only published releases signed with the Trace update key install
 └─ Debug builds never update themselves
@@ -47,9 +46,8 @@ Updates
   open and nothing is being captured or copied.
 - **How do I stop automatic installs?** Settings → turn off **Install updates
   automatically**. Trace still checks daily and asks before installing.
-- **How do I update right now?** Settings → **Check for updates…**.
-- **Why is Check for updates… disabled?** A check is already running, or this
-  is a debug build.
+- **Where can I see the installed version?** At the bottom of Settings.
+- **How does Trace find updates?** It checks daily in the background.
 
 ## Acceptance criteria
 - On a fresh install, Settings shows **Install updates automatically** checked.
@@ -62,5 +60,5 @@ Updates
   nothing installs until the user chooses to.
 - Turning automatic installs off, quitting, and relaunching keeps the setting
   off.
-- Choosing **Check for updates…** with no newer release tells the user Trace
-  is up to date.
+- Settings shows the current app version at the bottom as a non-interactive
+  label.

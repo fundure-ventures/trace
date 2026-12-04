@@ -32,14 +32,6 @@ final class TraceUpdater: NSObject, SPUUpdaterDelegate {
         set { controller.updater.automaticallyDownloadsUpdates = newValue }
     }
 
-    var canCheckForUpdates: Bool {
-        controller.updater.canCheckForUpdates
-    }
-
-    func checkForUpdates() {
-        controller.checkForUpdates(nil)
-    }
-
     func installIfIdle() {
         guard let install = pendingInstall, isIdle() else {
             return

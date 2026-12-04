@@ -15,8 +15,8 @@ The menu bar **Settings** submenu groups behavior by moment:
 - **Dictation:** Start dictation automatically; Annotation scale
   (Small 75%, Medium 100%, Large 150%).
 - **Launch in menu bar at login.**
-- **Install updates automatically** (on by default) and **Check for
-  updates…**; see [Auto-update](auto-update.md).
+- **Install updates automatically** (on by default) and the current app
+  version; see [Auto-update](auto-update.md).
 
 ## Touchpoints
 - [Menu bar agent](menu-bar-agent.md) → Settings

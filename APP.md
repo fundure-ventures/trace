@@ -34,7 +34,8 @@ Open **Setup** from the menu-bar menu. See [Setup](#setup) and
 
 ### Auto-update
 **What it does:** Downloads new releases and reopens Trace on the new version while it is idle.
-**Where:** Menu bar → Settings → Install updates automatically, Check for updates….
+**Where:** Menu bar → Settings → Install updates automatically; the current
+version appears at the bottom.
 
 ### Blank trace
 **What it does:** Opens an empty page for drawing or collecting images.

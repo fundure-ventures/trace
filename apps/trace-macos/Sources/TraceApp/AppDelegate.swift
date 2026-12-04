@@ -182,7 +182,9 @@ enum TraceAppSettingsMenuPresentation {
     static let annotationScale = "Annotation scale"
     static let launchInMenuBarAtLogin = "Launch in menu bar at login"
     static let installUpdatesAutomatically = "Install updates automatically"
-    static let checkForUpdates = "Check for updates…"
+    static let currentVersion =
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
+        as? String ?? "Unknown"
     static let copyEditMenuItemClosing = "Copy trace and close"
     static let copyEditMenuItemKeepingOpen = "Copy trace"
 
@@ -1833,12 +1835,13 @@ final class TraceAppDelegate:
                 action: #selector(toggleInstallUpdatesAutomatically(_:))
             )
         )
-        appSettingsMenu.addItem(
-            penToggleItem(
-                title: TraceAppSettingsMenuPresentation.checkForUpdates,
-                action: #selector(checkForUpdates(_:))
-            )
+        let currentVersion = NSMenuItem(
+            title: TraceAppSettingsMenuPresentation.currentVersion,
+            action: nil,
+            keyEquivalent: ""
         )
+        currentVersion.isEnabled = false
+        appSettingsMenu.addItem(currentVersion)
         appSettings.submenu = appSettingsMenu
         menu.addItem(appSettings)
         captureOnCapOffItem = captureOnCapOff
@@ -2035,10 +2038,6 @@ final class TraceAppDelegate:
                 ? "Automatic updates enabled"
                 : "Automatic updates disabled"
         )
-    }
-
-    @objc private func checkForUpdates(_ sender: NSMenuItem) {
-        updater?.checkForUpdates()
     }
 
     private func diagnosticsMenuItem() -> NSMenuItem {
@@ -2698,8 +2697,6 @@ final class TraceAppDelegate:
                 ? .on
                 : .off
             return updater != nil
-        case #selector(checkForUpdates(_:)):
-            return updater?.canCheckForUpdates ?? false
         default:
             return true
         }
