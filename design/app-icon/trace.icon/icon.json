@@ -1,68 +1,104 @@
 {
-  "fill": {
-    "solid": "extended-srgb:0.02353,0.03137,0.06275,1.00000"
+  "features" : [
+    "refractivity",
+    "specular-location"
+  ],
+  "fill" : {
+    "solid" : "display-p3:0.06855,0.10719,0.12733,1.00000"
   },
-  "groups": [
+  "groups" : [
     {
-      "name": "Afterimage",
-      "layers": [
+      "blend-mode" : "normal",
+      "blur-material" : 0.5,
+      "layers" : [
         {
-          "name": "Blue",
-          "image-name": "Blue.png",
-          "glass": false,
-          "blend-mode": "screen"
+          "blend-mode" : "screen",
+          "glass" : false,
+          "image-name" : "Blue.png",
+          "name" : "Blue"
         },
         {
-          "name": "Green",
-          "image-name": "Green.png",
-          "glass": false,
-          "blend-mode": "screen"
+          "blend-mode" : "screen",
+          "glass" : false,
+          "image-name" : "Green.png",
+          "name" : "Green"
         },
         {
-          "name": "Yellow",
-          "image-name": "Yellow.png",
-          "glass": false,
-          "blend-mode": "screen"
+          "blend-mode" : "screen",
+          "glass" : false,
+          "image-name" : "Yellow.png",
+          "name" : "Yellow"
         },
         {
-          "name": "Red",
-          "image-name": "Red.png",
-          "glass": false,
-          "blend-mode": "screen"
+          "blend-mode" : "screen",
+          "glass" : false,
+          "image-name" : "Red.png",
+          "name" : "Red"
         }
       ],
-      "shadow": {
-        "kind": "none",
-        "opacity": 0
+      "lighting" : "combined",
+      "name" : "Afterimage",
+      "refractivity" : {
+        "depth" : 0.2883984375,
+        "enabled" : true,
+        "strength" : 0.2535546875
       },
-      "translucency": {
-        "enabled": false,
-        "value": 0
+      "shadow" : {
+        "kind" : "none",
+        "opacity" : 0
       },
-      "specular": false
+      "specular" : "outside",
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0
+      }
     },
     {
-      "name": "Dot grid",
-      "layers": [
+      "blur-material" : null,
+      "layers" : [
         {
-          "name": "Grid",
-          "image-name": "Grid.png",
-          "glass": false,
-          "blend-mode": "normal"
+          "blend-mode" : "normal",
+          "fill" : {
+            "linear-gradient" : [
+              "display-p3:0.74108,0.83166,0.97544,1.00000",
+              "display-p3:0.15561,0.19539,0.25098,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.5,
+                "y" : 1
+              },
+              "stop" : {
+                "x" : 0.5,
+                "y" : 0
+              }
+            }
+          },
+          "glass" : false,
+          "hidden" : false,
+          "image-name" : "Grid.png",
+          "name" : "Grid"
         }
       ],
-      "shadow": {
-        "kind": "none",
-        "opacity": 0
+      "lighting" : "individual",
+      "name" : "Dot grid",
+      "refractivity" : {
+        "depth" : 0.2740625,
+        "enabled" : true,
+        "strength" : 0.2191015625
       },
-      "translucency": {
-        "enabled": false,
-        "value": 0
+      "shadow" : {
+        "kind" : "none",
+        "opacity" : 0
       },
-      "specular": false
+      "specular" : "outside",
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0.24
+      }
     }
   ],
-  "supported-platforms": {
-    "squares": "shared"
+  "supported-platforms" : {
+    "squares" : "shared"
   }
 }
