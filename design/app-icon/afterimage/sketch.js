@@ -106,7 +106,25 @@ function illuminate(p, stroke, separation, gain) {
   return light
 }
 
-function tile(light, [, from, to, gradient], size) {
+function dotGrid(size, { dotOpacity, dotSize, dotSpacing }) {
+  if (!dotOpacity) return null
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')
+  ctx.scale(size / 1024, size / 1024)
+  ctx.globalAlpha = dotOpacity
+  const start = 512 % dotSpacing - dotSpacing
+  for (let y = start; y < 1024 + dotSize; y += dotSpacing) {
+    for (let x = start; x < 1024 + dotSize; x += dotSpacing) {
+      ctx.beginPath()
+      ctx.arc(x, y, dotSize / 2, 0, 2 * Math.PI)
+      ctx.fill()
+    }
+  }
+  return ctx.getImageData(0, 0, size, size).data
+}
+
+function tile(light, [, from, to, gradient], size, dots, brightness) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const ctx = canvas.getContext('2d')
@@ -116,8 +134,10 @@ function tile(light, [, from, to, gradient], size) {
     for (let x = 0; x < size; x++) {
       const i = 4 * (y * size + x)
       const t = gradient(x / size, y / size)
+      const dot = dots ? dots[i + 3] / 255 * Math.max(0, 1 - light[i + 3]) : 0
       for (let k = 0; k < 3; k++) {
-        rgb[k] = light[i + k] + (from[k] + t * (to[k] - from[k])) / 255
+        const base = brightness * (from[k] + t * (to[k] - from[k])) / 255
+        rgb[k] = light[i + k] + base + dot * (1 - base)
       }
       // Compress highlights without losing the colored fringes at crossings.
       const peak = Math.max(1, rgb[0], rgb[1], rgb[2]) ** 0.78
@@ -137,11 +157,16 @@ const controls = {
   texture: [1, 0, 3, 0.01],
   colorSeparation: [1, 0, 2, 0.01],
   glow: [1, 0, 3, 0.01],
+  backgroundBrightness: [1, 0, 3, 0.05],
+  dotOpacity: [0, 0, 0.5, 0.01],
+  dotSize: [8, 2, 20, 1],
+  dotSpacing: [56, 24, 128, 1],
 }
 
 function render(p, values, exportIndex) {
   const exporting = exportIndex !== undefined
   const size = exporting ? 1024 : 320
+  const dots = dotGrid(size, values)
   p.randomSeed(seed)
   const variation = seed === 0 ? 0 : 1
   const path = gesture(p, variation + values.shape - 1)
@@ -160,7 +185,7 @@ function render(p, values, exportIndex) {
       const index = row * 3 + col
       if (exporting && index !== exportIndex) return
       const code = 'ABC'[row] + (col + 1)
-      const canvas = tile(light, bg, size)
+      const canvas = tile(light, bg, size, dots, values.backgroundBrightness)
       if (exporting) {
         p.saveCanvas(canvas, `afterimage-${seed}-${code}`, 'png')
         return
