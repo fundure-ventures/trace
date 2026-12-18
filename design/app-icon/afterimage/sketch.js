@@ -1,4 +1,3 @@
-const size = 1024
 const grid = document.querySelector('main')
 const input = document.querySelector('#seed')
 const seed = Number(new URLSearchParams(location.search).get('seed') ?? 0)
@@ -42,20 +41,28 @@ function gesture(p, variation) {
   return path
 }
 
-function marker(p, path, width, tilt, scale) {
+function fibers(p, texture) {
+  return Array.from({ length: 220 }, (_, i) => {
+    const f = i / 219 - 0.5
+    const start = Math.floor(texture * (p.random(9) + 10 * Math.abs(f)))
+    const trim = Math.max(0, Math.floor(texture * (p.random(19) + 22 * f)))
+    const opacity = p.random(Math.abs(f) > 0.44 ? 90 : 170, 255)
+    return { f, start, trim, alpha: Math.max(0, 255 - texture * (255 - opacity)) }
+  })
+}
+
+function marker(p, path, width, tilt, scale, strands, size) {
   const g = p.createGraphics(size, size)
+  g.scale(size / 1024)
   g.translate(512, 512)
   g.rotate(tilt)
   g.noFill()
   g.strokeCap(p.SQUARE)
   g.strokeWeight(2)
-  for (let i = 0; i < 220; i++) {
-    const f = i / 219 - 0.5
-    const start = Math.floor(p.random(9) + 10 * Math.abs(f))
-    const end = Math.min(path.length, path.length - Math.floor(p.random(19) + 22*f))
-    g.stroke(255, p.random(Math.abs(f) > 0.44 ? 90 : 170, 255))
+  for (const { f, start, trim, alpha } of strands) {
+    g.stroke(255, alpha)
     g.beginShape()
-    for (let j = start; j < end; j++) {
+    for (let j = start; j < path.length - trim; j++) {
       const [x, y, nx, ny] = path[j]
       g.vertex(x * scale + nx * width * f, y * scale + ny * width * f)
     }
@@ -66,11 +73,12 @@ function marker(p, path, width, tilt, scale) {
 
 // All four inks share one felt-tip impression and its soft halo.
 function illuminate(p, stroke, separation, gain) {
+  const size = stroke.width
   const halo = p.createGraphics(size, size)
   const ctx = halo.drawingContext
   ctx.globalCompositeOperation = 'lighter'
   for (const [radius, opacity] of [[14, 0.19], [64, 0.23], [145, 0.12]]) {
-    ctx.filter = `blur(${radius}px)`
+    ctx.filter = `blur(${radius * size / 1024}px)`
     ctx.globalAlpha = opacity
     ctx.drawImage(stroke.canvas, 0, 0)
   }
@@ -78,8 +86,8 @@ function illuminate(p, stroke, separation, gain) {
   halo.loadPixels()
   const light = new Float32Array(size * size * 4)
   for (const [dx, dy, rgb] of inks) {
-    const ox = Math.round(dx * separation)
-    const oy = Math.round(dy * separation)
+    const ox = Math.round(dx * separation * size / 1024)
+    const oy = Math.round(dy * separation * size / 1024)
     for (let y = Math.max(0, -oy); y < Math.min(size, size - oy); y++) {
       for (let x = Math.max(0, -ox); x < Math.min(size, size - ox); x++) {
         const i = 4 * (y * size + x)
@@ -98,7 +106,7 @@ function illuminate(p, stroke, separation, gain) {
   return light
 }
 
-function tile(light, [, from, to, gradient]) {
+function tile(light, [, from, to, gradient], size) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const ctx = canvas.getContext('2d')
@@ -122,6 +130,48 @@ function tile(light, [, from, to, gradient]) {
   return canvas
 }
 
+const controls = {
+  shape: [1, 0, 2, 0.01],
+  tilt: [0, -90, 90, 1],
+  thickness: [1, 0.4, 1.6, 0.01],
+  texture: [1, 0, 3, 0.01],
+  colorSeparation: [1, 0, 2, 0.01],
+  glow: [1, 0, 3, 0.01],
+}
+
+function render(p, values, exportIndex) {
+  const exporting = exportIndex !== undefined
+  const size = exporting ? 1024 : 320
+  p.randomSeed(seed)
+  const variation = seed === 0 ? 0 : 1
+  const path = gesture(p, variation + values.shape - 1)
+  const tilt = variation * p.random(-0.28, 0.28) + p.radians(values.tilt)
+  const width = (1 + variation * p.random(-0.2, 0.2)) * values.thickness
+  const spread = (1 + variation * p.random(-0.32, 0.32)) * values.colorSeparation
+  const glow = (1 + variation * p.random(-0.55, 0.85)) * values.glow
+  weights.forEach(([weight, w, separation, gain], col) => {
+    // Consume the same random sequence for every column during single-tile export.
+    const strands = fibers(p, values.texture)
+    if (exporting && col !== exportIndex % 3) return
+    const scale = (weight === 'Bold' ? 0.87 : 0.925) - variation * 0.065
+    const stroke = marker(p, path, w * width, tilt, scale, strands, size)
+    const light = illuminate(p, stroke, separation * spread, gain * glow)
+    backgrounds.forEach((bg, row) => {
+      const index = row * 3 + col
+      if (exporting && index !== exportIndex) return
+      const code = 'ABC'[row] + (col + 1)
+      const canvas = tile(light, bg, size)
+      if (exporting) {
+        p.saveCanvas(canvas, `afterimage-${seed}-${code}`, 'png')
+        return
+      }
+      const button = grid.children[index]
+      button.replaceChildren(canvas, `${code} · ${bg[0]} / ${weight}`)
+      button.onclick = () => render(p, values, index)
+    })
+  })
+}
+
 if (window.p5) new p5(p => {
   p.setup = () => {
     p.noCanvas()
@@ -134,25 +184,35 @@ if (window.p5) new p5(p => {
       return
     }
     input.value = seed
-    p.randomSeed(seed)
-    const variation = seed === 0 ? 0 : 1
-    const path = gesture(p, variation)
-    const tilt = variation * p.random(-0.28, 0.28)
-    const width = 1 + variation * p.random(-0.2, 0.2)
-    const spread = 1 + variation * p.random(-0.32, 0.32)
-    const glow = 1 + variation * p.random(-0.55, 0.85)
+    document.querySelector('#reset').onclick = () => location.replace(`?seed=${seed}`)
+    document.querySelector('form').onsubmit = event => {
+      event.preventDefault()
+      location.search = `?seed=${input.value}`
+    }
     grid.replaceChildren()
-    const buttons = Array.from({length: 9}, () => grid.appendChild(document.createElement('button')))
-    weights.forEach(([weight, w, separation, gain], col) => {
-      const scale = (weight === 'Bold' ? 0.87 : 0.925) - variation * 0.065
-      const stroke = marker(p, path, w * width, tilt, scale)
-      const light = illuminate(p, stroke, separation * spread, gain * glow)
-      backgrounds.forEach((bg, row) => {
-        const code = 'ABC'[row] + (col + 1)
-        const canvas = tile(light, bg)
-        const button = buttons[row * 3 + col]
-        button.append(canvas, `${code} · ${bg[0]} / ${weight}`)
-        button.onclick = () => p.saveCanvas(canvas, `afterimage-${seed}-${code}`, 'png')
+    for (let i = 0; i < 9; i++) grid.appendChild(document.createElement('button'))
+    const params = new URLSearchParams(location.hash.slice(1))
+    const config = {}
+    for (const [key, [base, min, max, step]] of Object.entries(controls)) {
+      const value = Number(params.get(key) ?? base)
+      config[key] = [value >= min && value <= max ? value : base, min, max, step]
+    }
+    if (!window.DialKit) {
+      render(p, Object.fromEntries(Object.entries(config).map(([key, range]) => [key, range[0]])))
+      return
+    }
+    DialKit.createDialRoot({ position: 'top-right', defaultOpen: true })
+    const dial = DialKit.createDialKit('Afterimage', config)
+    let frame
+    dial.subscribe(values => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const tweaks = new URLSearchParams()
+        for (const key of Object.keys(controls)) {
+          if (values[key] !== controls[key][0]) tweaks.set(key, values[key])
+        }
+        history.replaceState(null, '', `#${tweaks}`)
+        render(p, values)
       })
     })
   }

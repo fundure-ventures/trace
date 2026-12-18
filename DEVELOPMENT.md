@@ -68,7 +68,7 @@ and layer exporter live alongside it. Generated `trace-e.png` previews and
 `layers/` exports are ignored. The assets inside `trace.icon` remain tracked
 and are the inputs used by every packaged Trace build.
 
-For the separate Afterimage icon study, open `design/app-icon/afterimage/index.html` in Chrome with an internet connection to load p5.js. Seed `0` recreates the reference grid. Enter another seed or choose **Next seed** to vary the gesture, weight, color separation, and glow. Keep the seed and tile code to reproduce a design in the same browser. Click a tile to save a square 1024 × 1024 PNG without the preview's rounded corners.
+For the separate Afterimage icon study, open `design/app-icon/afterimage/index.html` in Chrome with an internet connection to load p5.js and DialKit 3.0. Seed `0` recreates the reference grid. Use the sliders to adjust shape, tilt, thickness, texture, color separation, and glow across the grid. **Next seed** keeps the tweaks; **Reset tweaks** restores the current seed. Bookmark the full URL and note the tile code to reproduce a design in the same browser. Click a tile to save a square 1024 × 1024 PNG without the preview's rounded corners.
 
 For known issues and fixes, see [Troubleshooting](TROUBLESHOOTING.md).
 
