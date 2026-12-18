@@ -1,3 +1,5 @@
+<img src=".github/assets/trace.png" width="128" height="128" alt="Trace app icon">
+
 # Trace
 
 Trace is a macOS menu-bar app for capturing an app window, annotating it with
