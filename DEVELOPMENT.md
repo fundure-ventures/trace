@@ -63,14 +63,15 @@ Composer and rebuild; the standalone Blender PNGs are not used as the
 application icon. Use an Xcode version that supports the source's Icon
 Composer features (verified with Xcode 27).
 
-The editable artwork is `design/app-icon/trace-e.blend`; the Python builder
-and layer exporter live alongside it. Generated `trace-e.png` previews and
-`layers/` exports are ignored. The assets inside `trace.icon` remain tracked
-and are the inputs used by every packaged Trace build.
+The production artwork is A1 Midnight / Fine. In `trace.icon`, the Afterimage
+group contains four independently editable PNG strokes. Keep their Screen
+blend modes to preserve the bright intersections. The dot grid sits in its
+own group above the midnight fill. `trace-e.blend` and its Python tools belong
+to the previous design.
 
 For the separate Afterimage icon study, open `design/app-icon/afterimage/index.html` in Chrome with an internet connection to load p5.js and DialKit 3.0. Seed `0` recreates the reference grid. Use the sliders to adjust shape, tilt, thickness, texture, color separation, glow, and background brightness. Raise **Dot Opacity** above zero to show a centered grid, then adjust **Dot Size** and **Dot Spacing** in 1024 px artwork units. **Next seed** keeps the tweaks; **Reset tweaks** restores the current seed. Bookmark the full URL and note the tile code to reproduce a design in the same browser. Click a tile to save a square 1024 × 1024 PNG without the preview's rounded corners.
 
-**[A1 · Midnight / Fine](design/app-icon/afterimage/a1-midnight-fine.png)** is the selected dotted reference, not the packaged icon. Open [the saved settings](design/app-icon/afterimage/index.html?seed=0#shape=0.45&tilt=-15&thickness=1.15&texture=1.51&colorSeparation=1.06&glow=1.81&backgroundBrightness=0.9&dotOpacity=0.17&dotSize=19&dotSpacing=111) locally and select the top-left tile. The reference reproduces the embedded browser's unblurred halo passes. [Chrome’s export](design/app-icon/afterimage/a1-midnight-fine-glow.png) applies canvas blur, spreading the glow beyond the stroke.
+**[A1 · Midnight / Fine](design/app-icon/afterimage/a1-midnight-fine.png)** is the dotted reference for the layered icon. Open [the saved settings](design/app-icon/afterimage/index.html?seed=0#shape=0.45&tilt=-15&thickness=1.15&texture=1.51&colorSeparation=1.06&glow=1.81&backgroundBrightness=0.9&dotOpacity=0.17&dotSize=19&dotSpacing=111) locally and select the top-left tile. The reference reproduces the embedded browser's unblurred halo passes. [Chrome’s export](design/app-icon/afterimage/a1-midnight-fine-glow.png) applies canvas blur, spreading the glow beyond the stroke.
 
 For known issues and fixes, see [Troubleshooting](TROUBLESHOOTING.md).
 
