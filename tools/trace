@@ -226,7 +226,7 @@ if $INCLUDE_LOCAL_ENV && [[ -f "$ROOT/.env" ]]; then
     cp "$ROOT/.env" "$CONTENTS/Resources/.env"
 fi
 ICON_INFO_PLIST="$ROOT/.build/trace-icon-info.plist"
-xcrun actool "$ROOT/design/app-icon/trace.icon" \
+xcrun actool "$ROOT/apps/trace-macos/trace.icon" \
     --compile "$CONTENTS/Resources" \
     --platform macosx \
     --minimum-deployment-target 13.0 \

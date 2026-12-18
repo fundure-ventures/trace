@@ -56,7 +56,7 @@ Inject an explicit release version while building:
 ./tools/build-release 0.2.0 2
 ```
 
-The build compiles `design/app-icon/trace.icon` with Xcode's `actool`, bundles
+The build compiles `apps/trace-macos/trace.icon` with Xcode's `actool`, bundles
 the layered `Assets.car` and fallback `trace.icns`, and merges the generated
 icon metadata before the optional signing step. Edit the source in Icon
 Composer and rebuild. Use an Xcode version that supports the source's Icon
