@@ -29,11 +29,11 @@ See the [development guide](DEVELOPMENT.md) for prerequisites, local configurati
 
 ## More detail
 
-- [Release notes](https://github.com/fundure-ventures/trace/releases) — what's changed in each version
-- [Development guide](DEVELOPMENT.md) — setup, commands, architecture, and diagnostics
-- [Troubleshooting](TROUBLESHOOTING.md) — known issues and fixes
-- [Features](FEATURES.md) — every user-facing feature and its rules
-- [Architecture decision records](ADR.md) — current durable implementation decisions
+- [Release notes](https://github.com/fundure-ventures/trace/releases): what's changed in each version
+- [Development guide](DEVELOPMENT.md): setup, commands, architecture, and diagnostics
+- [Troubleshooting](TROUBLESHOOTING.md): known issues and fixes
+- [Features](FEATURES.md): every user-facing feature and its rules
+- [Architecture decision records](ADR.md): current durable implementation decisions
 
 ## License and contributing
 
